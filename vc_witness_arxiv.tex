@@ -1,0 +1,330 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[activate=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Hes}{\operatorname{Hes}}
+\DeclareMathOperator{\id}{id}
+\title{An explicit witness for the failure of Zhao's Vanishing Conjecture}
+\author{Filip Siroky}
+\date{July 21, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Following the explicit counterexample to the Jacobian Conjecture in dimension~3
+announced by L.~Alp\"oge on July 20, 2026 (found by Anthropic's Claude Fable~5), Zhao's
+Vanishing Conjecture is known to fail in some finite dimension, but until now only
+existentially. We construct an explicit witness: a homogeneous polynomial $P$ of degree~$4$
+in $158$ variables, with coefficients in $\Q(i)$ and $830$ monomials, such that $P$ is
+Hessian nilpotent (equivalently, $\Delta^m P^m = 0$ for all $m \ge 1$) while
+$\Delta^m P^{m+1} \neq 0$ for infinitely many~$m$. The construction transports Alp\"oge's map
+through the classical reduction chain of Bass--Connell--Wright and de Bondt--van den Essen,
+in a form in which every step is a composition with explicit automorphisms or an explicit
+specialization, so that non-invertibility and explicit collision points transport through the
+entire chain. Non-injectivity of $z - \nabla P$ is exhibited by two explicit points of
+$\Q(i)^{158}$ and verified by direct exact evaluation; all symbolic identities in the
+construction are machine-verified in exact arithmetic by a short, dependency-free script
+included as an ancillary file, together with $P$ itself and the collision points.
+\end{abstract}
+
+\section{Introduction}
+
+Let $z = (z_1,\dots,z_n)$ and $\Delta = \sum_{i=1}^n \partial^2/\partial z_i^2$. Zhao
+\cite{Zhao} proved that the Jacobian Conjecture (in all dimensions) is equivalent to the
+following statement, which he called the \emph{Vanishing Conjecture}: for every homogeneous
+polynomial $P(z)$ of degree $4$, if $\Delta^m P^m = 0$ for all $m \ge 1$, then
+$\Delta^m P^{m+1} = 0$ for all $m \gg 0$. He further proved \cite[Thm.~4.3]{Zhao} that the
+hypothesis is equivalent to \emph{Hessian nilpotency} of $P$, i.e.\ nilpotency of
+$\Hes P = (\partial^2 P/\partial z_i \partial z_j)$.
+
+On July 20, 2026, L.~Alp\"oge announced \cite{Alpoge} an explicit polynomial map
+$F_0 : \C^3 \to \C^3$,
+\begin{align*}
+F_{0,1} &= (1+xy)^3 z + y^2(1+xy)(4+3xy),\\
+F_{0,2} &= y + 3x(1+xy)^2 z + 3xy^2(4+3xy),\\
+F_{0,3} &= 2x - 3x^2y - x^3 z,
+\end{align*}
+with $\det JF_0 \equiv -2$, which maps the three distinct points $(0,0,-\tfrac14)$,
+$(1,-\tfrac32,\tfrac{13}{2})$, $(-1,\tfrac32,\tfrac{13}{2})$ to $(-\tfrac14,0,0)$; the map was
+found by Anthropic's Claude Fable~5. Both decisive properties are re-verified from scratch in
+the ancillary script, so nothing below depends on the announcement itself. Thus the Jacobian
+Conjecture fails in dimension~3, and with it, existentially, the Vanishing Conjecture. Zhang
+\cite{Zhang} catalogued this and several further consequences the same day and asked for an
+explicit witness. This note provides one.
+
+\begin{theorem}\label{main}
+There is an explicit homogeneous polynomial $P$ of degree $4$ in $158$ variables, with
+coefficients in $\Q(i)$ and $830$ monomials \textup{(}ancillary file
+\texttt{P\_polynomial.txt}\textup{)}, such that:
+\begin{enumerate}
+\item $\Hes P$ is nilpotent; equivalently, $\Delta^m P^m = 0$ for all $m \ge 1$;
+\item $\Delta^m P^{m+1} \neq 0$ for infinitely many $m$.
+\end{enumerate}
+In particular, the Vanishing Conjecture is false, with an explicit witness.
+\end{theorem}
+
+The construction (Section~\ref{sec:constr}) transports $F_0$ through the classical reduction
+chain: the Bass--Connell--Wright degree reduction and homogenization
+\cite{BCW}, followed by the de Bondt--van den Essen symmetrization \cite{BE}, in the
+normalization of Zhao \cite[\S5.2]{Zhao}. We arrange the chain so that each stage is either a
+composition of the stabilized map with explicit automorphisms of Jacobian determinant~$1$, or
+an explicit specialization; consequently the Keller property, non-invertibility, and---after
+each stage---\emph{explicit collision points} transport through the entire chain. The final
+non-injectivity of $z - \nabla P$ is witnessed by two explicit points of $\Q(i)^{158}$
+(ancillary file \texttt{vc\_witnesses.txt}) and verified by direct exact evaluation on $P$,
+independently of the construction. Section~\ref{sec:proof} assembles the proof of
+Theorem~\ref{main}, whose only external ingredient is Zhao's inversion-pair formula
+\cite[Thm.~3.4]{Zhao}. Section~\ref{sec:verif} documents the machine verification.
+
+\section{Notation and preliminaries}
+
+All maps are polynomial maps of complex affine spaces. For $F : \C^n \to \C^n$ write
+$JF = (\partial F_i/\partial x_j)$; $F$ is a \emph{Keller map} if $\det JF$ is a nonzero
+constant. $F$ is \emph{invertible} if it has a polynomial inverse; a map that is not injective
+as a function has no inverse of any kind. $\id + H \in \mathrm{MA}^1_n$ means $H$ has no
+constant or linear terms. The \emph{stabilization} $F^{[m]}$ of $F$ is
+$(F, x_{n+1},\dots,x_{n+m})$. An \emph{elementary} automorphism alters one variable by adding
+a polynomial in the other variables; it has Jacobian determinant $1$. We will use repeatedly:
+if $F' = G \circ F^{[m]} \circ H$ with $G, H$ compositions of elementary automorphisms, then
+$\det JF' = \det JF$, and $F'$ is invertible if and only if $F$ is.
+
+We also record the graded-ring lemma of \cite[Lemma~4.1]{BCW} with its one-line proof.
+
+\begin{lemma}\label{graded}
+Let $A = A_0 \oplus A_1 \oplus \cdots$ be a graded ring and $a \in A_d$, $d \ge 1$. Then
+$1 + a$ is invertible in $A$ if and only if $a$ is nilpotent.
+\end{lemma}
+\begin{proof}
+If $(1+a)b = 1$ with $b = \sum_j b_j$ its (finite) decomposition into homogeneous parts,
+comparing degrees gives $b_0 = 1$ and $b_{jd} = (-a)^j$; finiteness forces $a^m = 0$ for some
+$m$. The converse is the finite geometric series.
+\end{proof}
+
+\begin{lemma}\label{homognil}
+Let $A(z)$ be an $N \times N$ matrix of homogeneous polynomials of common degree $d \ge 1$
+with $\det(I + A(z)) = 1$ identically. Then $A(z)$ is nilpotent for every $z$. The same holds
+with $I - A$ in place of $I + A$.
+\end{lemma}
+\begin{proof}
+Substituting $z \mapsto \lambda z$ gives $\det(I + \lambda^d A(z)) = 1$ for all
+$\lambda \in \C$, hence $\det(I + t A(z)) = 1$ as a polynomial in $t$; so the characteristic
+polynomial of $A(z)$ is $t^N$.
+\end{proof}
+
+Finally, following \cite[\S4]{BCW}: for $c = \sum_{j=0}^{d} c_j$ with $c_j$ homogeneous of
+degree $j$ (entries of matrices over $\C[z]$), write $c^{(d)} = \sum_j c_j T^{d-j}$. A direct
+computation gives $(bc)^{(d+e)} = b^{(d)} c^{(e)}$, hence $(a^{(d)})^m = (a^m)^{(dm)}$; so
+$a$ is nilpotent if and only if $a^{(d)}$ is.
+
+\section{The construction}\label{sec:constr}
+
+Throughout, ``verified'' means verified in exact arithmetic by the ancillary script; every
+stage below re-checks that the two current witness points are distinct and have equal images.
+
+\subsection*{Stage 0: input verification}
+$\det JF_0 = -2$ identically, and the three points above collide, by exact computation. Set
+$a = (1,-\tfrac32,\tfrac{13}{2})$, $b = (-1,\tfrac32,\tfrac{13}{2})$.
+
+\subsection*{Stage 1: normalization}
+$F_1 := (JF_0(0))^{-1} \circ F_0 \in \mathrm{MA}^1_3$ is Keller with $\det JF_1 = 1$;
+composition with a linear automorphism preserves non-invertibility, and $F_1(a) = F_1(b)$.
+
+\subsection*{Stage 2: degree reduction \textup{(\cite[Prop.~3.1]{BCW})}}
+
+\begin{lemma}\label{redstep}
+Let $F = \id + (\text{higher}) \in \mathrm{MA}^1_n$ be Keller, and let $c\,M$ be a monomial of
+degree $d \ge 4$ occurring in $F_i$, factored $M = M_1 M_2$ with
+$2 \le \deg M_j \le d - 2$. On $\C^{n+2}$, with new variables $w_1, w_2$, let
+$H = (x,\; w_1 + cM_1(x),\; w_2 + M_2(x))$ and let $G$ subtract $w_1 w_2$ from the $i$-th
+coordinate. Then $G, H$ are compositions of elementary automorphisms, and
+\[
+F' := G \circ F^{[2]} \circ H
+= \bigl(F - (cM + w_1 M_2 + cM_1 w_2 + w_1 w_2)\,e_i,\;\; w_1 + cM_1,\;\; w_2 + M_2\bigr)
+\]
+lies in $\mathrm{MA}^1_{n+2}$, is Keller with the same Jacobian determinant, is invertible if
+and only if $F$ is, and satisfies: if $F(a) = F(b)$ then $F'(\bar a) = F'(\bar b)$ for the
+distinct points $\bar p := (p,\, -cM_1(p),\, -M_2(p))$.
+\end{lemma}
+\begin{proof}
+The displayed formula is a direct computation, using $cM_1 \cdot M_2 = cM$. For the witnesses,
+$F'(\bar p) = G(F(p), 0, 0) = (F(p), 0, 0)$.
+\end{proof}
+
+Iterating Lemma~\ref{redstep} on a highest-degree monomial (always splittable with both
+factors of degree $\ge 2$ since $d \ge 4$) terminates by induction on
+(top degree, number of top-degree monomials): the new monomials have degree $\le d - 1$.
+For our $F_1$ the loop terminates after $18$ steps, yielding a Keller map
+$F \in \mathrm{MA}^1_{39}$ of degree $\le 3$ with transported witnesses.
+
+\subsection*{Stage 3: doubling \textup{(\cite[\S4]{BCW})}}
+Write $F = \id + F_{(2)} + F_{(3)}$ on $\C^{39}$. With the automorphisms
+$G_1(x,y) = (x + y,\, y)$ and $H_1(x,y) = (x,\, y - F_{(3)}(x))$ of $\C^{78}$,
+\[
+F'' := G_1 \circ F^{[39]} \circ H_1 = \bigl(x + F_{(2)}(x) + y,\;\; y - F_{(3)}(x)\bigr),
+\]
+a Keller map with $\det JF'' = 1$, invertible iff $F$ is. Witnesses: for
+$p \in \{a', b'\}$ the points $(p, F_{(3)}(p))$ are distinct with
+$F''(p, F_{(3)}(p)) = (F(p), 0)$. Writing $F'' = \id + N$ with
+$N = (F_{(2)} + y,\, -F_{(3)})$, we claim $J(N)$ is nilpotent: with
+$E(t) = \id + tF_{(2)} + t^2 F_{(3)}$ one has $J(E(t))(x) = JF(tx)$, so
+$E'(t) := G_1(t) \circ E(t)^{[39]} \circ H_1(t) = \id + N t$ over $\C[t]$
+(with $G_1(t) = (x + ty, y)$, $H_1(t) = (x, y - tF_{(3)})$) has
+$\det J(E'(t)) = 1$; thus $I + J(N)t$ is invertible over $\C[x,y][t]$, and
+Lemma~\ref{graded} applied to the $t$-grading gives $J(N)$ nilpotent.
+
+\subsection*{Stage 4: homogenization \textup{(\cite[\S4]{BCW})}}
+Decompose $N = N_1 + N_2 + N_3$ by total degree and define on $\C^{79}$
+\[
+L(\zeta, T) := \bigl(\zeta + N_1(\zeta)T^2 + N_2(\zeta)T + N_3(\zeta),\;\; T\bigr),
+\qquad \zeta \in \C^{78}.
+\]
+
+\begin{lemma}\label{homogstage}
+$H := L - \id$ is cubic homogeneous; $J(H)$ is nilpotent and $\det JL = 1$; if $L$ is
+invertible then so is $F''$; and the points $(p, 1)$, for the Stage-3 witnesses $p$, are
+distinct with equal $L$-images.
+\end{lemma}
+\begin{proof}
+Homogeneity is clear ($N_1$ linear, etc.). The $\zeta$-block of $JL - I$ is
+$a^{(2)}$ for $a = J(N) = J(N_1) + J(N_2) + J(N_3)$ in the $\zeta$-degree grading; by the
+homogenization identity and Stage~3, $a^{(2)}$ is nilpotent, and $J(H)$ is block-triangular
+with diagonal blocks $a^{(2)}$ and $0$, hence nilpotent; so $\det JL = \det(I + a^{(2)}) = 1$.
+For invertibility: if $M$ is a polynomial two-sided inverse of $L$, its last coordinate is
+forced (from $L \circ M = \id$) to be the last input coordinate, so $M = (\Phi, S)$; the
+identities $L \circ M = \id$ and $M \circ L = \id$ specialized at $T = S = 1$ exhibit
+$\Phi(\cdot, 1)$ as a two-sided polynomial inverse of $F''$. The witness claim is immediate
+since $L(\cdot, 1) = (F''(\cdot), 1)$.
+\end{proof}
+
+\subsection*{Stage 5: symmetrization \textup{(after \cite{BE}, \cite[\S5.2]{Zhao})}}
+Let $m = 79$ and $H = L - \id$ as above. On $\C^{2m}$ with variables $(u, v)$ define
+\[
+P(u, v) := i \sum_{j=1}^{m} v_j\, H_j(u + i v).
+\]
+$P$ is homogeneous of degree $4$ with coefficients in $\Q(i)$; expanded, it has $830$
+monomials in $158$ variables.
+
+\begin{lemma}\label{symm}
+Write $w = u + iv$ and $J = J(H)(w)$. Then
+\[
+\nabla_u P = i\,J^{T} v, \qquad \nabla_v P = i\,H(w) - J^{T} v,
+\]
+and in the linear coordinates $(w, v)$ the map $G_P := \id - \nabla P$ becomes
+\[
+\widetilde G(w, v) = \bigl(L(w),\;\; (I + J^{T})\,v - i\,H(w)\bigr).
+\]
+Consequently $\det(I - \Hes P) = \det JL \cdot \det(I + J^{T}) = 1$ identically, and
+$\Hes P$, being homogeneous of degree $2$, is nilpotent by Lemma~\ref{homognil}.
+\end{lemma}
+\begin{proof}
+The gradient computation is direct; for the first block of $\widetilde G$,
+$(u - iJ^{T}v) + i(v - iH + J^{T}v) = w + H(w) = L(w)$. The Jacobian of $\widetilde G$ is
+block-triangular with diagonal blocks $JL(w)$ and $I + J(H)(w)^{T}$, both of determinant $1$
+($J(H)$ nilpotent); the coordinate change is linear, so
+$\det J(G_P) = \det(I - \Hes P) = 1$.
+\end{proof}
+
+\begin{lemma}\label{collision}
+Let $q_a \neq q_b \in \Q^{79}$ be the Stage-4 witnesses, so $L(q_a) = L(q_b)$. Put $z_b :=
+(q_b, 0)$ and $z_a := (q_a - i v_a,\, v_a)$ where
+$v_a := (I + J(H)(q_a)^{T})^{-1}\, i\,(H(q_a) - H(q_b))$
+\textup{(}a finite Neumann series, $J(H)(q_a)$ being nilpotent\textup{)}. Then
+$z_a \neq z_b$ and $(\,\id - \nabla P\,)(z_a) = (\,\id - \nabla P\,)(z_b)$.
+\end{lemma}
+\begin{proof}
+In $(w,v)$-coordinates the two points are $(q_a, v_a)$ and $(q_b, 0)$, distinct since
+$q_a \neq q_b$. By Lemma~\ref{symm},
+$\widetilde G(q_b, 0) = (L(q_b),\, -iH(q_b))$ and
+$\widetilde G(q_a, v_a) = (L(q_a),\, (I + J^{T})v_a - iH(q_a)) = (L(q_b),\, -iH(q_b))$
+by the choice of $v_a$.
+\end{proof}
+
+The points $z_a, z_b \in \Q(i)^{158}$ are listed in \texttt{vc\_witnesses.txt}. The equality
+$(\id - \nabla P)(z_a) = (\id - \nabla P)(z_b)$ is additionally verified by \emph{direct exact
+evaluation on the expanded $P$}, independently of Lemmas~\ref{symm}--\ref{collision} and of
+the entire chain.
+
+\section{Proof of Theorem \ref{main}}\label{sec:proof}
+
+Part (1) is Lemma~\ref{symm} together with \cite[Thm.~4.3]{Zhao} (Hessian nilpotency
+$\Leftrightarrow$ $\Delta^m P^m = 0$ for all $m$).
+
+For (2), suppose to the contrary that $\Delta^m P^{m+1} = 0$ for all $m > M$. Since $P$ is
+Hessian nilpotent with $o(P) = 4 \ge 2$, Zhao's inversion-pair formula
+\cite[Thm.~3.4]{Zhao} applies: the deformed inversion pair $Q_t$ of $P$ --- the unique
+$Q_t \in \C[[z,t]]$ with $o(Q_t) \ge 2$ such that $z + t\nabla Q_t$ is the formal inverse of
+$z - t\nabla P$ --- satisfies
+\[
+Q_t(z) = \sum_{m \ge 1} t^{m-1}\, \frac{\Delta^{m-1} P^{m}(z)}{2^{m-1}\, m!\, (m-1)!}.
+\]
+Our assumption kills all terms with $m - 1 > M$, so $Q_t \in \C[z][t]$; setting $t = 1$
+yields a polynomial $Q \in \C[z]$ such that $G := z + \nabla Q$ satisfies
+$G(F_P(z)) = z$ identically, where $F_P := z - \nabla P$. In particular $F_P$ is injective,
+contradicting Lemma~\ref{collision}. Hence $\Delta^m P^{m+1} \neq 0$ for infinitely many $m$.
+\qed
+
+\begin{corollary}
+The non-homogeneous Vanishing Conjecture \textup{\cite[Conj.~7.1]{Zhao}} and the homogeneous
+Vanishing Conjecture for every degree bound covering $d = 4$
+\textup{\cite[Conj.~7.3]{Zhao}} fail with the same explicit witness.
+\end{corollary}
+
+\section{Verification and reproducibility}\label{sec:verif}
+
+The ancillary file \texttt{vc\_pipeline.py} (Python~3, standard library only, exact rational
+and Gaussian-rational arithmetic throughout, runtime under one minute) regenerates the entire
+chain from $F_0$ and asserts, at each stage, that the current witnesses are distinct with
+equal images; it then rebuilds $P$, reconstructs $z_a, z_b$, and performs the direct exact
+evaluation of Lemma~\ref{collision} on the expanded $P$. An independent verification pass
+with freshly written code reconfirmed: the exact collision on $z - \nabla P$; the identities
+$\Delta P = 0$ and $\Delta^2 P^2 = 0$ exactly; $\det(I - \Hes P) = 1$ and nilpotency of
+$\Hes P$ at six random points over two large primes; and bit-for-bit agreement of the
+regenerated artifacts with the distributed ones. SHA-256 checksums of
+\texttt{P\_polynomial.txt} and \texttt{vc\_pipeline.py} are recorded in the repository\\
+\href{https://github.com/fs-beep/vanishing-conjecture-witness}{\texttt{github.com/fs-beep/vanishing-conjecture-witness}}.
+
+\begin{remark}
+The dimension $158$ is an artifact of the generic reduction chain and is certainly not
+minimal. Finding a small witness --- and, per \cite{Zhang}, explicit witnesses for the
+Gaussian Moments and Image Conjectures, together with the minimal failing dimensions --- are
+natural open problems.
+\end{remark}
+
+\section*{Acknowledgments and disclosure}
+
+The map $F_0$ is due to L.~Alp\"oge's announcement \cite{Alpoge} and was produced by
+Anthropic's Claude Fable~5; the reduction machinery is classical
+(\cite{BCW}, \cite{BE}); the equivalences are Zhao's \cite{Zhao}; the question answered here
+was posed by Z.~Zhang \cite{Zhang}. The construction, its implementation, the verification,
+and the drafting of this note were carried out by the author working jointly with Claude, an
+AI assistant by Anthropic, in an interactive session on July 20--21, 2026; the author takes
+full responsibility for the contents. Peer review of \cite{Alpoge} and of the present note is
+pending.
+
+\begin{thebibliography}{9}
+\bibitem{Alpoge} L.~Alp\"oge, announcement of an explicit counterexample to the Jacobian
+Conjecture in dimension 3, X (formerly Twitter), July 20, 2026,
+\texttt{x.com/\_\_alpoge\_\_/status/2079028340955197566}.
+\bibitem{BCW} H.~Bass, E.~H.~Connell, D.~Wright, \emph{The Jacobian conjecture: reduction of
+degree and formal expansion of the inverse}, Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \textbf{7}
+(1982), 287--330.
+\bibitem{BE} M.~de Bondt, A.~van den Essen, \emph{A reduction of the Jacobian Conjecture to
+the symmetric case}, Proc.\ Amer.\ Math.\ Soc.\ \textbf{133} (2005), 2201--2205.
+\bibitem{Essen} A.~van den Essen, \emph{Polynomial Automorphisms and the Jacobian
+Conjecture}, Progress in Mathematics 190, Birkh\"auser, Basel, 2000.
+\bibitem{Zhao} W.~Zhao, \emph{Hessian nilpotent polynomials and the Jacobian conjecture},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{359} (2007), 249--274; arXiv:math/0409534.
+\bibitem{Zhang} Z.~Zhang, \emph{Direct Consequences of the Three-Dimensional Counterexample
+to the Jacobian Conjecture}, July 20, 2026,
+\texttt{zzhang-iu.github.io/papers/direct-consequences-jacobian}.
+\end{thebibliography}
+\end{document}
